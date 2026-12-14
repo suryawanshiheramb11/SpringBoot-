@@ -3,6 +3,7 @@
 Spring Boot REST API for the **Developer** and **Project** modules, using request/response
 DTOs at the controller boundary, service-layer mapping and Spring Data JPA (PostgreSQL).
 
+- **Name:** Heramb Suryawanshi
 - **Group:** B (starter: `github.com/ayushsharmasst/DevConnectGroupB`)
 - **Stack:** Java 17+, Spring Boot 4.1, Spring Data JPA / Hibernate, PostgreSQL
 - **Base URL:** `http://localhost:8080`
