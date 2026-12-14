@@ -3,7 +3,6 @@ package com.devconnect.DevConnect.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +51,7 @@ public class Developer {
             joinColumns = @JoinColumn(name = "developer_id"), //FK pointing to this(Developer) entity
             inverseJoinColumns = @JoinColumn(name = "skill_id")
      )
-    private List<Skill> skills;
+    private List<Skill> skills = new ArrayList<>();
 
     @Column(name = "linkedin_url",
             unique = true)
@@ -75,6 +74,7 @@ public class Developer {
     private List<Project> ownedProjects = new ArrayList<>();
 
     @OneToMany(mappedBy = "developer", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<ProjectMember> enrolledProjects = new ArrayList<>();
 
     @PrePersist
@@ -146,14 +146,8 @@ public class Developer {
         return skills;
     }
 
-    // Is this method safe?
     public void setSkills(List<Skill> skills) {
-        if (this.skills == null) {
-            this.skills = new ArrayList<>();
-        }
-
-        this.skills.addAll(skills);
-
+        this.skills = skills == null ? new ArrayList<>() : new ArrayList<>(skills);
     }
 
     public void addSkill(Skill skill) {
@@ -165,10 +159,12 @@ public class Developer {
 
     public void addSkills(List<Skill> skills) {
         if (skills == null) {
-            this.skills = skills;
-        } else {
-            this.skills.addAll(skills);
+            return;
         }
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+        this.skills.addAll(skills);
     }
 
     public String getLinkedInURL() {

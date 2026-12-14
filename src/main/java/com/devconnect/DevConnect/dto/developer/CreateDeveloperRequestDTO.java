@@ -2,6 +2,12 @@ package com.devconnect.DevConnect.dto.developer;
 
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+
+/**
+ * Request body for POST /api/v1/developers.
+ * developerId, createdAt and updatedAt are server-controlled and therefore not accepted here.
+ */
 public class CreateDeveloperRequestDTO {
 
     @NotBlank(message = "Name is required and must not be blank")
@@ -14,19 +20,22 @@ public class CreateDeveloperRequestDTO {
 
     @NotBlank(message = "Phone Number is required and must not be blank")
     @Pattern(
-            regexp = "",
-            message = ""
+            regexp = "^\\+?[0-9]{10,15}$",
+            message = "Phone number must be 10-15 digits, optionally prefixed with +"
     )
     private String phoneNumber;
 
-    @Size(max = 2000, message = "Bio must not exceed 2000 characters")
-    @NotBlank
+    @Size(max = 255, message = "Bio must not exceed 255 characters")
+    @NotBlank(message = "Bio is required and must not be blank")
     private String bio;
 
+    @Size(max = 100, message = "City must not exceed 100 characters")
+    private String city;
+
     @NotNull(message = "Years of experience is required")
-    @Min(value = 0, message = "Years of experience cannot be negative")
-    @Max(value = 60, message = "Years of experience cannot exceed 60")
-    private Integer yearsOfExperience;
+    @PositiveOrZero(message = "Years of experience cannot be negative")
+    @DecimalMax(value = "60", message = "Years of experience cannot exceed 60")
+    private Double yearsOfExperience;
 
     /**
      * GitHub username must start with a letter or digit and may contain hyphens,
@@ -43,6 +52,11 @@ public class CreateDeveloperRequestDTO {
     @Size(max = 255, message = "LinkedIn URL must not exceed 255 characters")
     private String linkedInUrl;
 
+    /**
+     * IDs of existing skills. Optional — omitted or empty means "no skills".
+     */
+    private List<Long> skillIds;
+
     // -------------------------------------------------------------------------
     // Constructors
     // -------------------------------------------------------------------------
@@ -50,24 +64,6 @@ public class CreateDeveloperRequestDTO {
     public CreateDeveloperRequestDTO() {
         // Default constructor required by Jackson for JSON deserialization
     }
-
-    public CreateDeveloperRequestDTO(
-            String name,
-            String email,
-            String phoneNumber,
-            String bio,
-            Integer yearsOfExperience,
-            String gitHubUrl,
-            String linkedInUrl) {
-        this.name = name;
-        this.email = email;
-        this.bio = bio;
-        this.yearsOfExperience = yearsOfExperience;
-        this.phoneNumber = phoneNumber;
-        this.gitHubUrl = gitHubUrl;
-        this.linkedInUrl = linkedInUrl;
-    }
-
 
     public String getName() {
         return name;
@@ -101,11 +97,19 @@ public class CreateDeveloperRequestDTO {
         this.bio = bio;
     }
 
-    public Integer getYearsOfExperience() {
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public Double getYearsOfExperience() {
         return yearsOfExperience;
     }
 
-    public void setYearsOfExperience(Integer yearsOfExperience) {
+    public void setYearsOfExperience(Double yearsOfExperience) {
         this.yearsOfExperience = yearsOfExperience;
     }
 
@@ -123,5 +127,13 @@ public class CreateDeveloperRequestDTO {
 
     public void setLinkedInUrl(String linkedInUrl) {
         this.linkedInUrl = linkedInUrl;
+    }
+
+    public List<Long> getSkillIds() {
+        return skillIds;
+    }
+
+    public void setSkillIds(List<Long> skillIds) {
+        this.skillIds = skillIds;
     }
 }
